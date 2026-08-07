@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Ro'yxatdan o'tish{% endblock %}
+{% block content %}
+<form class="auth-card" method="post">
+  <h1>Hisob yaratish</h1>
+  <label>Login<input name="username" required minlength="3" autocomplete="username"></label>
+  <label>Parol<input name="password" type="password" required minlength="6" autocomplete="new-password"></label>
+  <button class="btn primary" type="submit">Ro'yxatdan o'tish</button>
+</form>
+{% endblock %}

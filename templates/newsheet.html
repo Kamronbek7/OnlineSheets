@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Yangi jadval{% endblock %}
+{% block content %}
+<form class="panel" method="post">
+  <h1>Yangi jadval</h1>
+  <label>Jadval sarlavhasi<input name="title" required placeholder="Masalan: Maktablar ro'yxati"></label>
+  <label>Ustunlar<textarea name="columns" rows="7" placeholder="Har bir ustunni yangi qatordan yozing. Masalan: 0-3 > 1" required></textarea></label>
+  <div class="row-settings">
+    <label>Qator limiti<input name="row_limit" type="number" min="1" value="1"></label>
+    <label class="check"><input name="unlimited" type="checkbox"> Cheksiz</label>
+  </div>
+  <button class="btn primary" type="submit">Yaratish</button>
+</form>
+{% endblock %}

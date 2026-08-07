@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ sheet.title }}{% endblock %}
+{% block content %}
+<section class="section-head">
+  <div>
+    <p class="eyebrow">{% if current_user and current_user.id == sheet.owner_id %}Muallif havolasi{% else %}Shaxsiy kiritma{% endif %}</p>
+    <h1>{{ sheet.title }}</h1>
+  </div>
+  <div class="actions">
+    {% if current_user and current_user.id == sheet.owner_id %}
+      <a class="btn ghost" href="{{ url_for('edit_sheet', sheet_id=sheet.id) }}">Tahrirlash</a>
+    {% endif %}
+    <a class="btn ghost" href="{{ url_for('export_public', public_id=sheet.public_id, fmt='xlsx') }}">XLSX olish</a>
+  </div>
+</section>
+<form method="post">
+  <input type="hidden" name="row_count" value="{{ row_count }}">
+  {% if sample_rows %}
+    <div class="sample-block">
+      <p class="eyebrow">Namuna</p>
+      <div class="table-wrap">
+        <table class="excel-table sample-table">
+          <thead>
+            {% set groups = header_groups(sheet.columns) %}
+            {% if groups %}
+              <tr>{% for group in groups %}<th colspan="{{ group.span }}" class="group-head">{{ group.name }}</th>{% endfor %}</tr>
+            {% endif %}
+            <tr>{% for column in sheet.columns %}<th>{{ column.name }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for row in sample_rows %}
+              <tr>
+                {% for column in sheet.columns %}
+                  {% set cell = row.cells|selectattr('column_id', 'equalto', column.id)|first %}
+                  <td>{{ cell.value if cell else '' }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+  <div class="table-wrap">
+<table class="excel-table" data-merge-view data-ranges='{{ (sheet.merged_ranges or "[]")|safe }}'>
+      <thead>
+        {% set groups = header_groups(sheet.columns) %}
+        {% if groups %}
+          <tr>{% for group in groups %}<th colspan="{{ group.span }}" class="group-head">{{ group.name }}</th>{% endfor %}</tr>
+        {% endif %}
+        <tr>{% for column in sheet.columns %}<th>{{ column.name }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for index in range(row_count) %}
+          {% set existing = rows|selectattr('position', 'equalto', index)|first %}
+          <tr>
+            {% for column in sheet.columns %}
+              {% set cell = existing.cells|selectattr('column_id', 'equalto', column.id)|first if existing else none %}
+              <td><input name="cell_{{ index }}_{{ column.id }}" value="{{ cell.value if cell else '' }}"></td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="bottom-actions">
+    {% if sheet.allow_extra_rows %}
+      <a class="btn ghost" href="{{ url_for('public_sheet', public_id=sheet.public_id, rows=row_count + 1) }}">Qator qo'shish</a>
+    {% endif %}
+    <button class="btn primary" type="submit">Yuborish</button>
+  </div>
+</form>
+{% endblock %}

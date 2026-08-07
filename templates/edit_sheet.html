@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ sheet.title }}{% endblock %}
+{% block content %}
+<section class="section-head">
+  <div>
+    <p class="eyebrow">Muallif rejimi</p>
+    <h1>{{ sheet.title }}</h1>
+    <a class="public-link" href="{{ url_for('public_sheet', public_id=sheet.public_id) }}">{{ request.host_url.rstrip('/') }}{{ url_for('public_sheet', public_id=sheet.public_id) }}</a>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('export_owner', sheet_id=sheet.id, fmt='csv') }}">CSV</a>
+    <a class="btn ghost" href="{{ url_for('export_owner', sheet_id=sheet.id, fmt='xlsx') }}">Excel</a>
+  </div>
+</section>
+<div class="split">
+  <form class="panel compact" method="post">
+    <input type="hidden" name="action" value="settings">
+    <h2>Sozlamalar</h2>
+    <label>Nomi<input name="title" value="{{ sheet.title }}"></label>
+    <label>Qator limiti<input name="row_limit" type="number" min="1" value="{{ sheet.row_limit or 1 }}"></label>
+    <label class="check"><input name="unlimited" type="checkbox" {% if sheet.allow_extra_rows %}checked{% endif %}> Cheksiz</label>
+    <button class="btn primary" type="submit">Saqlash</button>
+  </form>
+  <form class="panel compact" method="post">
+    <input type="hidden" name="action" value="columns">
+    <h2>Ustunlar</h2>
+    <textarea name="columns" rows="8">{{ columns_text(sheet.columns) }}</textarea>
+    <button class="btn primary" type="submit">Yangilash</button>
+  </form>
+  <form class="panel compact" method="post">
+    <input type="hidden" name="action" value="refresh_link">
+    <h2>Havola</h2>
+    <p>Public ID: {{ sheet.public_id }}</p>
+    <button class="btn ghost" type="submit">Havolani yangilash</button>
+  </form>
+</div>
+<form class="panel sample-panel" method="post" data-sample-builder>
+  <input type="hidden" name="action" value="sample">
+  <h2>Namuna ma'lumotlar</h2>
+  <p class="muted-text">Bu qatorlar tashrif buyurgan odamlarga ko'rinadi, lekin ular tahrirlay olmaydi.</p>
+  <label>Namuna qatorlari soni
+    <input name="sample_row_count" type="number" min="1" value="{{ sample_rows|length or 1 }}" data-sample-row-count>
+  </label>
+  <div class="table-wrap">
+    <table class="excel-table" data-sample-table>
+      <thead>
+        {% set groups = header_groups(sheet.columns) %}
+        {% if groups %}
+          <tr>{% for group in groups %}<th colspan="{{ group.span }}" class="group-head">{{ group.name }}</th>{% endfor %}</tr>
+        {% endif %}
+        <tr>{% for column in sheet.columns %}<th>{{ column.name }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% set initial_rows = sample_rows|length or 1 %}
+        {% for index in range(initial_rows) %}
+          {% set existing = sample_rows|selectattr('position', 'equalto', index)|first %}
+          <tr>
+            {% for column in sheet.columns %}
+              {% set cell = existing.cells|selectattr('column_id', 'equalto', column.id)|first if existing else none %}
+              <td><input name="sample_cell_{{ index }}_{{ column.id }}" value="{{ cell.value if cell else '' }}" placeholder="Namuna"></td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="bottom-actions">
+    <button class="btn primary" type="submit">Namunani saqlash</button>
+  </div>
+</form>
+<form method="post" data-dirty-form>
+  <input type="hidden" name="action" value="data">
+  <div class="table-wrap">
+<table class="excel-table">
+      <thead>
+        {% set groups = header_groups(sheet.columns) %}
+        {% if groups %}
+          <tr>{% for group in groups %}<th colspan="{{ group.span }}" class="group-head">{{ group.name }}</th>{% endfor %}</tr>
+        {% endif %}
+        <tr>{% for column in sheet.columns %}<th>{{ column.name }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>{% for column in sheet.columns %}
+            {% set cell = row.cells|selectattr('column_id', 'equalto', column.id)|first %}
+            <td><input name="owner_cell_{{ row.id }}_{{ column.id }}" value="{{ cell.value if cell else '' }}"></td>
+          {% endfor %}</tr>
+        {% else %}
+          <tr><td colspan="{{ sheet.columns|length }}">Ma'lumot kiritilmagan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if rows %}
+    <div class="sticky-save" data-dirty-actions hidden>
+      <span>Jadvalda saqlanmagan o'zgarish bor.</span>
+      <button class="btn primary" type="submit">Saqlash</button>
+    </div>
+  {% endif %}
+</form>
+{% endblock %}

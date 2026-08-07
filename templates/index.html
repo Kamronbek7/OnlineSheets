@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}OnlineExcel - himoyalangan jadval{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Ma'lumot yig'ish platformasi</p>
+    <h1>Excel jadvallariga xavfsiz va tartibli ma'lumot yig'ing</h1>
+    <p>Har bir kirituvchi faqat o'z ma'lumotini ko'radi. Muallif esa umumiy jadvalni boshqaradi, tahrirlaydi va CSV yoki XLSX formatida yuklab oladi.</p>
+    <div class="actions">
+      <a class="btn primary" href="{{ url_for('signup') }}">Hisob yaratish</a>
+      <a class="btn ghost" href="{{ url_for('signin') }}">Kirish</a>
+    </div>
+  </div>
+  <div class="preview-table">
+    <div>Maktab</div><div>Hudud</div><div>Holat</div>
+    <div>1-maktab</div><div>Toshkent</div><div>Yuborildi</div>
+    <div>2-maktab</div><div>Samarqand</div><div>Tahrirlanmoqda</div>
+  </div>
+</section>
+{% endblock %}

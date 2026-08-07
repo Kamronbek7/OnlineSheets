@@ -1,0 +1,7 @@
+- Kataklarni excel'dagi kabi birlashtirish imkonini qo'sh. Excel kabi bo'lsin
+- Jadval excel sifatida yuklab olinayotganda quyidagi style ishlat
+  - Shrift: Times New Roman
+  - Font size: 14
+  - Ustun nomlari bold
+  - Barchasi har tomondan markazga tekislangan
+  - Uzunlashib ketsa ko'p qatorli qilib yoziladigan bo'lsin

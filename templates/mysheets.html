@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Jadvallarim{% endblock %}
+{% block content %}
+<section class="section-head">
+  <div>
+    <p class="eyebrow">Shaxsiy kabinet</p>
+    <h1>Jadvallarim</h1>
+  </div>
+  <a class="round-add" href="{{ url_for('new_sheet') }}" title="Yangi jadval">+</a>
+</section>
+<div class="sheet-grid">
+  {% for sheet in sheets %}
+    <article class="sheet-card">
+      <a href="{{ url_for('edit_sheet', sheet_id=sheet.id) }}">
+        <h2>{{ sheet.title }}</h2>
+        <p>{{ sheet.columns|length }} ustun · {{ sheet.rows|length }} qator</p>
+      </a>
+      <details>
+        <summary>⋯</summary>
+        <a href="{{ url_for('export_owner', sheet_id=sheet.id, fmt='csv') }}">Import CSV</a>
+        <a href="{{ url_for('export_owner', sheet_id=sheet.id, fmt='xlsx') }}">Import Excel</a>
+        <form method="post" action="{{ url_for('delete_sheet', sheet_id=sheet.id) }}">
+          <button type="submit">O'chirish</button>
+        </form>
+      </details>
+    </article>
+  {% else %}
+    <p class="empty">Hali jadval yaratilmagan.</p>
+  {% endfor %}
+</div>
+{% endblock %}

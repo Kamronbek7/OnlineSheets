@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Online Excel{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">OnlineExcel</a>
+    <nav>
+      <button class="icon-btn" data-theme-toggle title="Tungi/kunduzgi rejim">◐</button>
+      {% if current_user %}
+        <a href="{{ url_for('my_sheets') }}">Jadvallarim</a>
+        <a href="{{ url_for('logout') }}">Chiqish</a>
+      {% else %}
+        <a href="{{ url_for('signin') }}">Kirish</a>
+        <a class="primary-link" href="{{ url_for('signup') }}">Ro'yxatdan o'tish</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
